@@ -1,16 +1,16 @@
 # NeiDarkly
 
-Esquema de colores oscuro y translúcido para KDE Plasma 6, basado en Darkly y Darkly Glass. La barra de título y los paneles laterales dejan ver más el fondo, mientras que las vistas y los controles ganan opacidad. Las selecciones tienen un fondo verde petróleo opaco y texto claro.
+A dark, translucent color scheme for KDE Plasma 6, based on Darkly and Darkly Glass. Title bars and sidebars let more of the desktop background show through, while content areas and controls are more opaque. Selections use an opaque deep teal background with light text.
 
-## Instalar los colores
+## Install the color schemes
 
-Importa [NeiDarkly.colors](schemes/NeiDarkly.colors) desde **Preferencias del sistema → Colores y temas → Colores → Instalar desde archivo** y aplícalo. Puedes instalar también [NeiDarkly (Dolphin)](schemes/NeiDarklyDolphin.colors) y elegirlo en el menú **Preferencias → Esquema de color de la ventana** de Dolphin. La variante suaviza la cabecera de columnas y disimula la línea entre Lugares y la vista de archivos.
+Import [NeiDarkly.colors](schemes/NeiDarkly.colors) from **System Settings → Colors & Themes → Colors → Install from File**, then apply it. You can also import [NeiDarkly (Dolphin)](schemes/NeiDarklyDolphin.colors) and select it from **Settings → Window Color Scheme** in Dolphin. This variant softens the column headers and blends the divider between Places and the file view into the sidebar.
 
-Para reproducir el efecto, usa el estilo de aplicaciones y la decoración de ventanas de [Darkly](https://github.com/Bali10050/Darkly). La transparencia efectiva depende de cómo pinta sus fondos cada aplicación.
+For the full effect, use the [Darkly](https://github.com/Bali10050/Darkly) application style and window decoration. The amount of transparency varies with how each app draws its backgrounds.
 
-## Ajustes opcionales de Darkly
+## Optional Darkly settings
 
-El [perfil darklyrc](presets/darklyrc) iguala el fondo de Lugares y la barra de herramientas de Dolphin al 44 % de opacidad, deja la vista de archivos al 58 % y desactiva varios marcos y separadores decorativos. Estos ajustes son globales para Darkly. Guarda una copia de tu `darklyrc` antes de sustituirlo.
+The [darklyrc preset](presets/darklyrc) sets Dolphin's Places sidebar and toolbar to 44% opacity, sets the file view to 58%, and turns off several decorative frames and dividers. These settings apply globally to Darkly. Back up your existing `darklyrc` before replacing it.
 
 ```bash
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -18,19 +18,19 @@ mkdir -p "$config_dir"
 cp -i presets/darklyrc "$config_dir/darklyrc"
 ```
 
-Cierra y vuelve a abrir las aplicaciones para que lean los ajustes.
+Quit and reopen your apps to load the settings.
 
-## Preferencias del sistema
+## System Settings
 
-El [lanzador opcional](extras/neidarkly-systemsettings) evita que los módulos Qt Quick de Preferencias del sistema superpongan varios fondos al usar NeiDarkly. En **Tema global**, la barra de título y el lateral quedan al 44 %, y el contenido y la barra inferior al 70 %. El lanzador genera los ajustes en un directorio temporal a partir de los módulos QML instalados.
+The [optional launcher](extras/neidarkly-systemsettings) keeps Qt Quick modules in System Settings from stacking multiple backgrounds when NeiDarkly is active. On the **Global Theme** page, the title bar and sidebar are 44% opaque, and the content area and bottom button bar are 70% opaque. The launcher generates the adjustments in a temporary directory using the installed QML modules.
 
-Con NeiDarkly aplicado, cierra Preferencias del sistema y ejecuta desde el repositorio:
+With NeiDarkly active, close System Settings and run this command from the repository:
 
 ```bash
 ./extras/neidarkly-systemsettings kcm_lookandfeel
 ```
 
-Para usarlo desde el menú de Plasma, puedes instalar el lanzador y una copia local de la entrada de escritorio. El ejemplo usa la ruta de Fedora y Bazzite para la entrada original. Si ya tienes una entrada local, guarda una copia antes de reemplazarla.
+To launch it from the Plasma application menu, install the launcher and a local copy of the desktop entry. The example uses the desktop entry path on Fedora and Bazzite. Back up any existing local desktop entry before replacing it.
 
 ```bash
 applications_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
@@ -41,8 +41,8 @@ sed "s|^Exec=systemsettings|Exec=$HOME/.local/bin/neidarkly-systemsettings|" \
 kbuildsycoca6
 ```
 
-Probado en Bazzite con Plasma 6.8.4 y Darkly 0.6.1. La comprobación visual del lanzador cubrió **Tema global**. Si la estructura de los módulos QML cambia, el lanzador abre Preferencias del sistema normalmente.
+Tested on Bazzite with Plasma 6.8.4 and Darkly 0.6.1. The visual check for the launcher covered the **Global Theme** page. If the structure of the QML modules changes, the launcher opens System Settings normally.
 
-## Créditos
+## Credits
 
-Los esquemas derivan de [Darkly](https://github.com/Bali10050/Darkly) y de la variante Darkly Glass. La jerarquía de transparencia se inspira en [el estilo de GitHub de Neikon](https://github.com/Neikon/my-internet/blob/main/websites/github.com.css). El proyecto se distribuye bajo GPL-2.0-or-later. Consulta [COPYING](COPYING).
+The color schemes are derived from [Darkly](https://github.com/Bali10050/Darkly) and the Darkly Glass variant. The transparency levels are inspired by [Neikon's GitHub stylesheet](https://github.com/Neikon/my-internet/blob/main/websites/github.com.css). NeiDarkly is distributed under GPL-2.0-or-later. See [COPYING](COPYING).
