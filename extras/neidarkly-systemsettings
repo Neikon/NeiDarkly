@@ -36,6 +36,35 @@ cat > "$qml_root/page-bindings.qml" <<'QML'
         when: ("kcm" in root) && root.pageStack.currentItem?.scrollablePageChildren !== undefined
     }
 
+    function findSearchField(item) {
+        if (!item)
+            return null;
+        if (item.toString().startsWith("SearchField_QMLTYPE"))
+            return item;
+        for (const child of item.children ?? []) {
+            const field = findSearchField(child);
+            if (field)
+                return field;
+        }
+        return null;
+    }
+
+    readonly property var sidebarSearchField: !("kcm" in root) && root.pageStack.currentItem?.searchMode !== undefined
+        ? findSearchField(root.pageStack.currentItem.header) : null
+
+    // Keep the focus outline while replacing the native edit fill.
+    Binding {
+        target: root.sidebarSearchField
+        when: target !== null
+        property: "background"
+        value: Rectangle {
+            radius: height / 2
+            color: Qt.rgba(0.06, 0.06, 0.06, 0.3)
+            border.width: root.sidebarSearchField?.activeFocus ? 1 : 0
+            border.color: root.sidebarSearchField?.palette.highlight ?? "transparent"
+        }
+    }
+
     // The wallpaper module adds separate backdrops for the screens and thumbnails.
     readonly property bool wallpaperKcm: ("kcm" in root) && root.kcm?.currentWallpaper !== undefined
 
