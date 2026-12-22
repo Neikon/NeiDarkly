@@ -22,7 +22,7 @@ Quit and reopen your apps to load the settings.
 
 ## System Settings
 
-The [optional launcher](extras/neidarkly-systemsettings) keeps Qt Quick modules in System Settings from stacking multiple backgrounds when NeiDarkly is active. On the **Global Theme** page, the title bar and sidebar are 44% opaque, and the content area and bottom button bar are 70% opaque. The launcher generates the adjustments in a temporary directory using the installed QML modules.
+The [optional launcher](extras/neidarkly-systemsettings) keeps Qt Quick modules in System Settings from stacking multiple backgrounds when NeiDarkly is active. On the **Global Theme** page, the title bar and sidebar are 44% opaque, and the content area and bottom button bar are 70% opaque. The launcher generates the adjustments in a temporary directory using the installed QML modules. It also removes the extra backgrounds behind the monitor layout and thumbnail grid on the **Wallpaper** page.
 
 With NeiDarkly active, close System Settings and run this command from the repository:
 
@@ -41,7 +41,7 @@ sed "s|^Exec=systemsettings|Exec=$HOME/.local/bin/neidarkly-systemsettings|" \
 kbuildsycoca6
 ```
 
-Tested on Bazzite with Plasma 6.8.4 and Darkly 0.6.1. The visual check for the launcher covered the **Global Theme** page. If the structure of the QML modules changes, the launcher opens System Settings normally.
+Tested on Bazzite with Plasma 6.8.4 and Darkly 0.6.1. The visual check for the launcher covered the **Global Theme** and **Wallpaper** pages. If the structure of the QML modules changes, the launcher opens System Settings normally.
 
 ## Credits
 

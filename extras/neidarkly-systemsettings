@@ -22,13 +22,60 @@ copy_module_links() {
     sed '/^prefer /d' "$source/qmldir" > "$target/qmldir"
 }
 
+cat > "$qml_root/page-bindings.qml" <<'QML'
+    Binding {
+        target: root.pageStack.currentItem?.background ?? null
+        property: "visible"
+        value: false
+        when: ("kcm" in root) && root.pageStack.currentItem?.scrollablePageChildren !== undefined
+    }
+    Binding {
+        target: root.pageStack.currentItem?.contentItem?.background ?? null
+        property: "visible"
+        value: false
+        when: ("kcm" in root) && root.pageStack.currentItem?.scrollablePageChildren !== undefined
+    }
+
+    // The wallpaper module adds separate backdrops for the screens and thumbnails.
+    readonly property bool wallpaperKcm: ("kcm" in root) && root.kcm?.currentWallpaper !== undefined
+
+    function wallpaperLayer(item, screens) {
+        if (!item)
+            return null;
+        if (screens ? item.contentItem?.objectName === "ScreenView"
+                    : item.toString().startsWith("QQuickRectangle") && item.children.some(child => child.framedView === false && child.view !== undefined))
+            return screens ? item.background : item;
+        for (const child of item.children ?? []) {
+            const layer = wallpaperLayer(child, screens);
+            if (layer)
+                return layer;
+        }
+        return null;
+    }
+
+    Binding {
+        target: root.wallpaperKcm ? root.wallpaperLayer(root.pageStack.currentItem, true) : null
+        when: target !== null
+        property: "visible"
+        value: false
+    }
+    Binding {
+        target: root.wallpaperKcm ? root.wallpaperLayer(root.pageStack.currentItem, false) : null
+        when: target !== null
+        property: "color"
+        value: "transparent"
+    }
+QML
+
 # Let the widget behind each KCM supply its background, including the footer.
 if grep -qx '            color: root.color' "$source_root/$kirigami/ApplicationItem.qml" &&
+   grep -qx '    readonly property alias pageStack: __pageStack' "$source_root/$kirigami/ApplicationItem.qml" &&
    grep -qx '        visible: !root.framedView' "$source_root/$kcm/AbstractKCM.qml" &&
    grep -qx '    padding: 0' "$source_root/$kcm/AbstractKCM.qml" &&
    copy_module_links "$kirigami" ApplicationItem.qml &&
    copy_module_links "$kcm" AbstractKCM.qml &&
-   sed 's/^            color: root.color$/            color: "transparent"/' \
+   sed -e 's/^            color: root.color$/            color: "transparent"/' \
+       -e "/^    readonly property alias pageStack: __pageStack$/r $qml_root/page-bindings.qml" \
        "$source_root/$kirigami/ApplicationItem.qml" > "$qml_root/$kirigami/ApplicationItem.qml" &&
    sed -e 's/^        visible: !root.framedView$/        visible: false/' \
        -e '/^    padding: 0$/i\    background: null' \
