@@ -1,0 +1,39 @@
+#!/bin/bash
+
+if [[ $(kreadconfig6 --file kdeglobals --group General --key ColorScheme) != NeiDarkly ]]; then
+    exec /usr/bin/systemsettings "$@"
+fi
+
+qml_root=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/neidarkly-settings.XXXXXX") || exit 1
+trap 'rm -rf -- "$qml_root"' EXIT
+source_root=$(qtpaths6 --query QT_INSTALL_QML 2>/dev/null) || exec /usr/bin/systemsettings "$@"
+kirigami=org/kde/kirigami/controls
+kcm=org/kde/kcmutils
+
+copy_module_links() {
+    local module=$1 file=$2 source="$source_root/$1" target="$qml_root/$1"
+    mkdir -p "$target" || return 1
+    for entry in "$source"/*; do
+        case "${entry##*/}" in
+            qmldir|"$file") continue ;;
+        esac
+        ln -s "$entry" "$target/" || return 1
+    done
+    sed '/^prefer /d' "$source/qmldir" > "$target/qmldir"
+}
+
+# Let the widget behind each KCM supply its background, including the footer.
+if grep -qx '            color: root.color' "$source_root/$kirigami/ApplicationItem.qml" &&
+   grep -qx '        visible: !root.framedView' "$source_root/$kcm/AbstractKCM.qml" &&
+   grep -qx '    padding: 0' "$source_root/$kcm/AbstractKCM.qml" &&
+   copy_module_links "$kirigami" ApplicationItem.qml &&
+   copy_module_links "$kcm" AbstractKCM.qml &&
+   sed 's/^            color: root.color$/            color: "transparent"/' \
+       "$source_root/$kirigami/ApplicationItem.qml" > "$qml_root/$kirigami/ApplicationItem.qml" &&
+   sed -e 's/^        visible: !root.framedView$/        visible: false/' \
+       -e '/^    padding: 0$/i\    background: null' \
+       "$source_root/$kcm/AbstractKCM.qml" > "$qml_root/$kcm/AbstractKCM.qml"; then
+    QML_IMPORT_PATH="$qml_root${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}" /usr/bin/systemsettings "$@"
+else
+    /usr/bin/systemsettings "$@"
+fi
